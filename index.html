@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirograph Studio</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#182235;background:#f3f5f8}
+*{box-sizing:border-box}body{margin:0;padding:24px}
+.app{max-width:1180px;margin:auto;background:#fff;border:1px solid #e4e8ef;border-radius:22px;overflow:hidden;box-shadow:0 16px 50px #1b294014}
+header{padding:22px 26px;background:#172338;color:white;display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:22px;margin:0;letter-spacing:.08em}header p{margin:5px 0 0;color:#b9c5d6;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(460px,.95fr);gap:0;align-items:start}
+.stage{padding:22px;background:#f8fafc;min-width:0;display:flex;flex-direction:column;align-items:center}
+canvas{width:min(100%,700px);aspect-ratio:1;background:white;border:1px solid #e3e8ef;border-radius:14px;box-shadow:0 4px 18px #1b29400b;touch-action:none}
+.status{width:min(100%,700px);display:flex;justify-content:space-between;align-items:center;color:#748095;font-size:12px;margin-top:10px}
+.panel{padding:16px;border-left:1px solid #e8ebf0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-content:start}
+.group{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #edf0f4;min-width:0}.panel>.group:first-child{grid-column:1/-1}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 9px;color:#536176}
+.control{margin:8px 0}.line{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px}.line output{font-variant-numeric:tabular-nums;color:#536176}
+input[type=range]{width:100%;accent-color:#2563eb}
+select{width:100%;padding:7px;border:1px solid #d9e0e9;border-radius:9px;background:white;color:#182235}
+.colors{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:27px;height:27px;border:2px solid white;outline:1px solid #d6dce5;border-radius:50%;cursor:pointer}.swatch.active{outline:2px solid #25334a}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{border:0;border-radius:9px;padding:9px 10px;font-weight:650;cursor:pointer;background:#e9eef5;color:#243147}
+button.primary{background:#2563eb;color:white}button.dark{background:#172338;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%;margin-top:6px}.hint{font-size:11px;color:#778398;line-height:1.5;margin:8px 0 0}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr) minmax(390px,.9fr)}}
+@media(max-width:800px){body{padding:8px}.app{border-radius:15px}main{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid #e8ebf0;grid-template-columns:repeat(2,minmax(0,1fr))}.stage{padding:12px}.panel{padding:14px}header{padding:18px}}
+@media(max-width:520px){.panel{grid-template-columns:1fr}}
+
+/* Welcome screen */
+.welcome{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 28%,#263b5c 0,#172338 52%,#101a2a 100%);color:#fff}
+.welcome[hidden]{display:none}
+.welcome-card{width:min(680px,100%);text-align:center;padding:clamp(28px,6vw,58px);border:1px solid #ffffff26;border-radius:28px;background:#ffffff0b;box-shadow:0 28px 90px #0005;backdrop-filter:blur(8px)}
+.welcome-mark{width:112px;height:112px;margin:0 auto 22px;display:block;filter:drop-shadow(0 8px 18px #0005)}
+.welcome h2{font-size:clamp(27px,5vw,42px);letter-spacing:.11em;color:#fff;margin:0 0 10px;text-transform:uppercase}
+.welcome-intro{max-width:490px;margin:0 auto;color:#c5d0df;font-size:15px;line-height:1.7}
+.welcome-features{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0 28px}
+.welcome-features span{padding:8px 12px;border:1px solid #ffffff26;border-radius:99px;color:#e1e8f2;font-size:12px}
+.welcome-start{padding:13px 24px;border-radius:12px;background:#4d8cff;color:#fff;font-size:15px;box-shadow:0 8px 22px #0b55d855}
+.welcome-start:hover{background:#3679f4}
+header .about-button{padding:7px 11px;border:1px solid #ffffff35;background:#ffffff12;color:#e6edf7;font-size:12px}
+@media(max-width:520px){.welcome{padding:14px}.welcome-card{padding:30px 20px}.welcome-mark{width:90px;height:90px}}
+
+
+/* Mobile-first refinements */
+@media(max-width:800px){
+ body{padding:0;background:#f8fafc}
+ .app{max-width:none;min-height:100vh;border:0;border-radius:0;box-shadow:none}
+ header{padding:14px 16px;align-items:flex-start}
+ h1{font-size:18px;letter-spacing:.055em}
+ header p{font-size:11px}
+ header>div:last-child{gap:7px!important;flex-wrap:wrap;justify-content:flex-end}
+ header>div:last-child>div{font-size:10px!important}
+ header .about-button{padding:8px 10px}
+ main{display:flex;flex-direction:column;gap:0}
+ .stage{width:100%;padding:10px 12px 12px;position:relative}
+ canvas#art{width:100%;max-width: min(100%,680px);height:auto;aspect-ratio:1;border-radius:10px}
+ .status{width:100%;font-size:11px;margin-top:7px;gap:8px}
+ .panel{width:100%;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;border:0;border-top:1px solid #e8ebf0}
+ .panel>.group{min-width:0;padding:10px 0;margin:0;border-bottom:1px solid #edf0f4}
+ .panel>.group:first-child,.panel>.group:nth-child(2),.panel>.group:last-child{grid-column:1/-1}
+ .panel>.group:nth-child(2){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+ .panel>.group:nth-child(2)>h2,.panel>.group:nth-child(2)>.hint{grid-column:1/-1}
+ .panel>.group:nth-child(2) .control{min-width:0}
+ .control{margin:7px 0}
+ input[type=range]{height:28px;touch-action:pan-y}
+ select{min-height:40px;font-size:13px}
+ button{min-height:42px;font-size:13px}
+ .buttons{gap:7px}
+ .buttons button{min-height:44px}
+ .full{margin-top:7px}
+ .colors{gap:10px}
+ .swatch{width:30px;height:30px}
+ #gallery{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #mechanism{max-width:420px;margin:4px auto 0;display:block}
+}
+@media(max-width:420px){
+ header{padding:12px}
+ h1{font-size:16px}
+ header p{max-width:180px;line-height:1.35}
+ .stage{padding:8px}
+ .panel{padding:8px;column-gap:8px}
+ .panel>.group:nth-child(2){column-gap:9px}
+ .line{font-size:11px;gap:4px}
+ .line output{font-size:11px}
+ .hint{font-size:10px;line-height:1.4}
+ .buttons{gap:5px}
+ button{padding:8px 6px}
+ .welcome-card{border-radius:20px}
+}
+
+
+
+</style>
+</head>
+<body>
+
+<section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+ <div class="welcome-card">
+  <svg class="welcome-mark" viewBox="0 0 120 120" role="img" aria-label="Spirograph rosette logo">
+   <circle cx="60" cy="60" r="48" fill="none" stroke="#9eb9e8" stroke-width="1.5" opacity=".8"/>
+   <circle cx="60" cy="60" r="36" fill="none" stroke="#ffffff" stroke-width="1" opacity=".45"/>
+   <g fill="none" stroke-width="2.3" stroke-linecap="round">
+    <path d="M60 12 C88 12 108 38 91 60 C108 82 88 108 60 108 C32 108 12 82 29 60 C12 38 32 12 60 12Z" stroke="#ffca67"/>
+    <path d="M60 12 C32 12 12 38 29 60 C12 82 32 108 60 108 C88 108 108 82 91 60 C108 38 88 12 60 12Z" stroke="#77d8cf" transform="rotate(45 60 60)"/>
+    <path d="M60 12 C88 12 108 38 91 60 C108 82 88 108 60 108 C32 108 12 82 29 60 C12 38 32 12 60 12Z" stroke="#ff8e9b" transform="rotate(90 60 60)"/>
+   </g>
+   <circle cx="60" cy="60" r="4" fill="#fff"/>
+  </svg>
+  <h2 id="welcomeTitle">Spirograph Studio</h2>
+  <p class="welcome-intro">A little digital drawing table inspired by the classic gear-and-ring toy. Choose your gears, set the pen, pick your colours and create something wonderfully intricate.</p>
+  <div class="welcome-features"><span>Make endless patterns</span><span>Layer your designs</span><span>Save as PNG</span></div>
+  <button class="welcome-start" id="enterStudio">Enter the studio&nbsp; →</button>
+ </div>
+</section>
+
+<div class="app">
+<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 13</div></div></header>
+<main>
+<section class="stage">
+<canvas id="art" width="900" height="900" aria-label="Spirograph drawing canvas"></canvas>
+<div class="status"><span id="state">Ready to draw</span><span id="progress">100% complete</span></div>
+</section>
+<aside class="panel">
+<div class="group">
+<h2>Actions</h2>
+<div class="buttons"><button class="primary" id="draw">▶ Draw pattern</button><button id="pause" disabled>Ⅱ Pause</button><button id="reset">↺ Reset</button><button id="random">✦ Surprise me</button></div>
+<button class="dark full" id="save">↓ Save artwork as PNG</button>
+<button class="full" id="keep">☆ Save to pattern gallery</button>
+<div id="gallery" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px"></div>
+<p class="hint">Your saved patterns stay in this browser. Select a thumbnail to restore its settings.</p>
+</div>
+
+
+<div class="group">
+<h2>Gear setup</h2>
+<div class="control"><div class="line"><label for="ring">Ring size</label><output id="ringOut">300</output></div><input id="ring" type="range" min="180" max="390" value="300"></div>
+<div class="control"><div class="line"><label for="gear">Inside gear size</label><output id="gearOut">110</output></div><input id="gear" type="range" min="35" max="170" value="110"></div>
+<div class="control"><div class="line"><label for="pen">Pen position</label><output id="penOut">85</output></div><input id="pen" type="range" min="5" max="220" value="85"></div>
+<div class="control"><div class="line"><label for="revolutions">Number of revolutions</label><output id="revolutionsOut">11</output></div><input id="revolutions" type="range" min="1" max="30" value="11"></div>
+<p class="hint">Ring size changes the overall track diameter. Inside gear size changes the gear's radius and the pattern's lobes. Pen position changes how far the pen sits from the gear's centre. Revolutions sets how many times the gear travels around the ring.</p>
+</div>
+<div class="group">
+<h2>Rolling style</h2>
+<div class="control"><div class="line"><label for="rollMode">Gear movement</label></div><select id="rollMode"><option value="inside">Inside the ring · classic</option><option value="outside">Outside the ring · rosette</option></select></div>
+<div class="control"><div class="line"><label for="hole">Pen hole</label></div><select id="hole"><option value="custom">Custom slider position</option><option value="0.25">Hole 1 · near centre</option><option value="0.5">Hole 2 · middle</option><option value="0.75">Hole 3 · outer</option><option value="1">Hole 4 · edge</option></select></div>
+<p class="hint">Try the outside rolling style for a different family of spirograph curves.</p>
+</div>
+<div class="group">
+<h2>Gear mechanism</h2>
+<canvas id="mechanism" width="320" height="260" style="width:100%;height:auto;aspect-ratio:320/260;border:1px solid #e3e8ef;border-radius:12px;background:#fff;touch-action:none"></canvas>
+<p class="hint">Drag the small pen marker around the gear to change its distance from the centre. The pen-position slider follows your movement.</p>
+</div>
+<div class="group">
+<h2>Drawing style</h2>
+<div class="control"><div class="line"><label for="speed">Drawing speed</label><output id="speedOut">Fast</output></div><input id="speed" type="range" min="1" max="5" value="4"></div>
+<div class="control"><div class="line"><label for="width">Line thickness</label><output id="widthOut">2.0</output></div><input id="width" type="range" min="1" max="5" step=".5" value="2"></div>
+<div class="control"><div class="line"><label for="palette">Colour palette</label></div><select id="palette"><option value="rainbow">Rainbow</option><option value="classic">Classic primary</option><option value="ocean">Ocean blues</option><option value="sunset">Sunset</option><option value="mono">Graphite</option></select></div>
+<div class="control"><div class="line"><label>Single pen colour</label></div><div class="colors" id="colors"></div></div>
+</div>
+<div class="group">
+<h2>Paper & history</h2>
+<div class="control"><div class="line"><label for="paper">Paper format</label></div><select id="paper"><option value="square">Square · 1:1</option><option value="portrait">Portrait · 3:4</option><option value="landscape">Landscape · 4:3</option></select></div>
+<div class="buttons"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div>
+<p class="hint">Undo and redo restore the last completed drawing.</p>
+</div>
+<div class="group">
+<h2>Build your design</h2>
+<div class="control"><div class="line"><label for="drawAction">When you draw</label></div><select id="drawAction"><option value="add">Add to existing design</option><option value="replace">Start a fresh design</option></select></div>
+<p class="hint">Add mode keeps everything already on the paper. Change the settings and draw again to build up layered designs.</p>
+</div>
+</aside>
+</main>
+</div>
+<script>
+(() => {
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
+const mech=document.getElementById('mechanism'),mctx=mech.getContext('2d');
+const $=id=>document.getElementById(id);
+const controls=['ring','gear','pen','revolutions','speed','width'];
+let raf=null,paused=false,points=[],cursor=0,customColor=null,offset={x:0,y:0},drawingToken=0;
+let undoStack=[],redoStack=[],currentSettings=null;
+const palettes={rainbow:['#e63946','#f08c32','#f4c542','#36a269','#2878c8','#8055b7','#d94f9d'],classic:['#e53935','#f5b82e','#2364aa','#2a9d65'],ocean:['#064e7a','#087eaa','#18a6a6','#62c8c1','#335c9b'],sunset:['#8b2f63','#d14d72','#f28c45','#f6bd60','#733b7b'],mono:['#172338','#46546b','#8490a3']};
+const swatches=['#e63946','#f08c32','#f4c542','#36a269','#2878c8','#8055b7','#d94f9d','#172338'];
+function val(id){return Number($(id).value)}
+function updateLabels(){
+ $('ringOut').textContent=val('ring');$('gearOut').textContent=val('gear');$('penOut').textContent=val('pen');$('revolutionsOut').textContent=val('revolutions');
+ $('speedOut').textContent=['Slow','Gentle','Medium','Fast','Very fast'][val('speed')-1];$('widthOut').textContent=val('width').toFixed(1);
+}
+function setupSwatches(){
+ $('colors').innerHTML='';
+ swatches.forEach(c=>{let b=document.createElement('button');b.className='swatch';b.style.background=c;b.title=c;b.setAttribute('aria-label','Use '+c);b.onclick=()=>{customColor=c;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('colors').appendChild(b)});
+}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function holeRadius(){const h=$('hole').value;return h==='custom'?val('pen'):val('gear')*Number(h)}
+function settings(){return {ring:val('ring'),gear:val('gear'),pen:val('pen'),revolutions:val('revolutions'),speed:val('speed'),width:val('width'),palette:$('palette').value,color:customColor,rollMode:$('rollMode').value,hole:$('hole').value,paper:$('paper').value,offset:{...offset}}}
+function paperDimensions(){const p=$('paper').value;return p==='portrait'?[900,1200]:p==='landscape'?[1200,900]:[900,900]}
+function configureCanvas(){
+ const [w,h]=paperDimensions();canvas.width=w;canvas.height=h;
+ canvas.style.aspectRatio=w+'/'+h;
+}
+function drawBackground(){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}
+function geometry(){
+ const R=val('ring'),r=val('gear'),d=Math.min(holeRadius(),r);
+ const laps=val('revolutions'),steps=Math.min(24000,Math.max(3000,laps*900));
+ const outside=$('rollMode').value==='outside';
+ const extent=outside?R+2*r:R;
+ // Keep the scale mostly fixed in classic mode so changing ring size visibly changes the drawing.
+ // Outside mode needs a little auto-fit to keep the larger rosette on the page.
+ const baseScale=Math.min(canvas.width,canvas.height)/900*0.92;
+ const scale=outside?Math.min(baseScale,(Math.min(canvas.width,canvas.height)-100)/(2*extent)):baseScale;
+ const cx=canvas.width/2+offset.x,cy=canvas.height/2+offset.y,pts=[];
+ for(let i=0;i<=steps;i++){
+  const t=i/steps*Math.PI*2*laps;
+  const base=outside?R+r:R-r;
+  const x=base*Math.cos(t)+(outside?-1:1)*d*Math.cos(base/r*t);
+  const y=base*Math.sin(t)-(outside?1:1)*d*Math.sin(base/r*t);
+  pts.push({x:cx+x*scale,y:cy+y*scale});
+ }
+ return pts;
+}
+function drawMechanism(){
+ const w=320,h=260,cx=160,cy=130,R=55+(val('ring')-180)/210*40,r=val('gear')/170*45;
+ const outside=$('rollMode').value==='outside',gearX=outside?cx+R+r:cx+R-r,gearY=cy;
+ const d=Math.min(holeRadius(),val('gear')),ratio=d/val('gear');
+ const penX=gearX+(outside?1:-1)*ratio*r,penY=gearY;
+ mctx.clearRect(0,0,w,h);mctx.fillStyle='#fff';mctx.fillRect(0,0,w,h);
+ mctx.lineWidth=2;mctx.strokeStyle='#42536c';mctx.beginPath();mctx.arc(cx,cy,R,0,Math.PI*2);mctx.stroke();
+ for(let i=0;i<48;i++){const a=i*Math.PI*2/48;mctx.beginPath();mctx.moveTo(cx+(R-2)*Math.cos(a),cy+(R-2)*Math.sin(a));mctx.lineTo(cx+(R+5)*Math.cos(a),cy+(R+5)*Math.sin(a));mctx.strokeStyle='#9aa6b7';mctx.lineWidth=2;mctx.stroke()}
+ mctx.fillStyle='#edf2f8';mctx.strokeStyle='#2563eb';mctx.lineWidth=2;mctx.beginPath();mctx.arc(gearX,gearY,r,0,Math.PI*2);mctx.fill();mctx.stroke();
+ const teeth=Math.max(12,Math.round(r*.75));
+ for(let i=0;i<teeth;i++){const a=i*Math.PI*2/teeth;mctx.beginPath();mctx.moveTo(gearX+(r-2)*Math.cos(a),gearY+(r-2)*Math.sin(a));mctx.lineTo(gearX+(r+4)*Math.cos(a),gearY+(r+4)*Math.sin(a));mctx.strokeStyle='#2563eb';mctx.lineWidth=2;mctx.stroke()}
+ mctx.fillStyle='#2563eb';mctx.beginPath();mctx.arc(gearX,gearY,3,0,Math.PI*2);mctx.fill();
+ mctx.strokeStyle='#94a3b8';mctx.setLineDash([4,4]);mctx.beginPath();mctx.moveTo(gearX,gearY);mctx.lineTo(penX,penY);mctx.stroke();mctx.setLineDash([]);
+ mctx.fillStyle='#e63946';mctx.beginPath();mctx.arc(penX,penY,7,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#fff';mctx.lineWidth=2;mctx.stroke();
+ mctx.fillStyle='#526176';mctx.font='11px system-ui';mctx.fillText('FIXED RING',10,18);mctx.fillText(outside?'GEAR ROLLING OUTSIDE':'GEAR ROLLING INSIDE',10,250);
+}
+function reset(){
+ if(raf)cancelAnimationFrame(raf);raf=null;drawingToken++;points=[];cursor=0;paused=false;
+ $('pause').disabled=true;$('pause').textContent='Ⅱ Pause';configureCanvas();drawBackground();
+ $('state').textContent='Ready to draw';$('progress').textContent='0% complete';drawMechanism();persistSession();
+}
+function paintRange(from,to){
+ const pal=customColor?[customColor]:palettes[$('palette').value];ctx.lineWidth=val('width');ctx.lineCap='round';ctx.lineJoin='round';
+ for(let i=from+1;i<=to;i++){ctx.beginPath();ctx.strokeStyle=pal[Math.floor(i/Math.max(1,points.length/pal.length))%pal.length];ctx.moveTo(points[i-1].x,points[i-1].y);ctx.lineTo(points[i].x,points[i].y);ctx.stroke()}
+}
+function snapshot(){return {image:canvas.toDataURL('image/png'),settings:settings()}}
+let loadingSavedSession=false;
+function persistSession(){
+ if(loadingSavedSession)return false;
+ try{
+  const item=snapshot();
+  localStorage.setItem('spirograph-last-session',JSON.stringify(item));
+  return true;
+ }catch(e){
+  $('state').textContent='Could not autosave — browser storage may be full';
+  return false;
+ }
+}
+function loadSession(item){
+ if(!item||!item.settings||!item.image)return false;
+ const s=item.settings;
+ ['ring','gear','pen','speed','width'].forEach(k=>{if(s[k]!==undefined)$(k).value=s[k]});
+ $('revolutions').value=s.revolutions||11;
+ $('palette').value=s.palette||'rainbow';$('rollMode').value=s.rollMode||'inside';
+ $('hole').value=s.hole||'custom';$('paper').value=s.paper||'square';
+ customColor=s.color||null;offset=s.offset||{x:0,y:0};
+ updateLabels();loadingSavedSession=true;reset();
+ const img=new Image();
+ img.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);$('state').textContent='Your last session has been restored';$('progress').textContent='Artwork restored';currentSettings=snapshot();loadingSavedSession=false;persistSession()};
+ img.onerror=()=>{loadingSavedSession=false;$('state').textContent='Saved session could not be loaded'};
+ img.src=item.image;
+ return true;
+}
+function rememberBefore(){if(points.length&&cursor>=points.length-1){undoStack.push(currentSettings||snapshot());if(undoStack.length>20)undoStack.shift();redoStack=[];updateHistoryButtons()}}
+function updateHistoryButtons(){$('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length}
+function restore(item){
+ const s=item.settings;
+ ['ring','gear','pen','speed','width'].forEach(k=>$(k).value=s[k]);$('revolutions').value=s.revolutions||11;
+ $('palette').value=s.palette;$('rollMode').value=s.rollMode||'inside';$('hole').value=s.hole||'custom';$('paper').value=s.paper||'square';customColor=s.color;offset=s.offset||{x:0,y:0};
+ updateLabels();reset();const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height);$('state').textContent='History restored';$('progress').textContent='100% complete'};img.src=item.image;
+}
+function historyAction(from,to){if(!from.length)return;to.push(snapshot());const item=from.pop();restore(item);updateHistoryButtons()}
+function finish(){raf=null;$('state').textContent='Pattern complete';$('pause').disabled=true;$('progress').textContent='100% complete';currentSettings=snapshot();persistSession();updateHistoryButtons()}
+function scheduleFrame(token){
+ raf=requestAnimationFrame(()=>{if(token!==drawingToken||paused)return;const end=Math.min(cursor+[1,2,4,8,16][val('speed')-1]*10,points.length-1);paintRange(cursor,end);cursor=end;$('progress').textContent=Math.round(cursor/(points.length-1)*100)+'% complete';if(cursor<points.length-1)scheduleFrame(token);else finish()});
+}
+function animate(){
+ if(raf)cancelAnimationFrame(raf);
+ if(points.length&&cursor>=points.length-1)rememberBefore();
+ drawingToken++;const token=drawingToken;paused=false;
+ if($('drawAction').value==='replace')drawBackground();
+ points=geometry();cursor=0;
+ $('pause').disabled=false;$('pause').textContent='Ⅱ Pause';
+ $('state').textContent=$('drawAction').value==='add'?'Adding to your design…':'Drawing a fresh design…';
+ scheduleFrame(token);
+}
+function pauseResume(){
+ if(raf){paused=true;cancelAnimationFrame(raf);raf=null;$('pause').textContent='▶ Resume';$('state').textContent='Paused'}
+ else if(points.length&&cursor<points.length-1){paused=false;$('pause').textContent='Ⅱ Pause';$('state').textContent='Drawing…';scheduleFrame(drawingToken)}
+}
+controls.forEach(id=>$(id).addEventListener('input',()=>{updateLabels();drawMechanism()}));
+['palette','rollMode'].forEach(id=>$(id).addEventListener('change',drawMechanism));
+$('paper').addEventListener('change',()=>{configureCanvas();drawBackground();points=[];cursor=0;drawMechanism();$('state').textContent='Paper size changed — draw a new design'});
+$('hole').addEventListener('change',()=>{if($('hole').value!=='custom')$('pen').value=Math.round(val('gear')*Number($('hole').value));updateLabels();drawMechanism()});
+function drawClickSound(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  const audio=new AudioCtx(),osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='square';osc.frequency.setValueAtTime(880,audio.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(520,audio.currentTime+0.045);
+  gain.gain.setValueAtTime(0.0001,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.075,audio.currentTime+0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.065);
+  osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+0.07);
+  osc.onended=()=>audio.close();
+ }catch(e){}
+}
+$('draw').onclick=()=>{drawClickSound();animate()};$('pause').onclick=pauseResume;$('reset').onclick=reset;
+$('undo').onclick=()=>historyAction(undoStack,redoStack);$('redo').onclick=()=>historyAction(redoStack,undoStack);
+$('random').onclick=()=>{
+ $('ring').value=220+Math.floor(Math.random()*160);$('gear').value=55+Math.floor(Math.random()*Math.max(30,170-55));
+ $('pen').value=15+Math.floor(Math.random()*Math.max(20,val('gear')-15));$('revolutions').value=3+Math.floor(Math.random()*22);$('palette').selectedIndex=Math.floor(Math.random()*5);
+ $('rollMode').value=Math.random()>.7?'outside':'inside';$('hole').value='custom';customColor=null;offset={x:0,y:0};updateLabels();reset();animate();
+};
+$('save').onclick=()=>{
+ let name=prompt('What would you like to call your artwork?','My Spirograph');
+ if(name===null)return;
+ name=name.trim().replace(/[\\\\/:*?"<>|]+/g,'-').replace(/\\s+/g,'-').slice(0,60)||'My-Spirograph';
+ const a=document.createElement('a');a.download=name+'.png';a.href=canvas.toDataURL('image/png');a.click();
+ $('state').textContent='Artwork saved as '+name+'.png';
+};
+function galleryItems(){try{return JSON.parse(localStorage.getItem('spirograph-gallery')||'[]')}catch{return []}}
+function renderGallery(){
+ const box=$('gallery');box.innerHTML='';
+ const items=galleryItems();
+ if(!items.length){const empty=document.createElement('p');empty.textContent='No saved patterns yet.';empty.style.cssText='grid-column:1/-1;font-size:11px;color:#778398;margin:4px 0';box.appendChild(empty);return}
+ items.forEach((item,index)=>{
+  const card=document.createElement('div');card.style.cssText='padding:5px;border:1px solid #dce3ed;border-radius:9px;background:#fff;min-width:0;display:flex;flex-direction:column;gap:4px';
+  const open=document.createElement('button');open.type='button';open.style.cssText='padding:2px;background:#fff;min-width:0';
+  const img=document.createElement('img');img.src=item.image;img.alt=item.name||('Saved pattern '+(index+1));img.style.cssText='width:100%;aspect-ratio:1;object-fit:contain;display:block';
+  const label=document.createElement('span');label.textContent=item.name||('Pattern '+(index+1));label.style.cssText='display:block;font-size:10px;margin-top:3px;overflow-wrap:anywhere';
+  open.append(img,label);open.title='Load '+label.textContent;open.onclick=()=>restore(item);
+  const tools=document.createElement('div');tools.style.cssText='display:flex;gap:4px';
+  const rename=document.createElement('button');rename.type='button';rename.textContent='Rename';rename.style.cssText='flex:1;padding:5px 2px;font-size:10px';
+  rename.onclick=()=>{const next=prompt('Rename this pattern:',item.name||('Pattern '+(index+1)));if(next===null)return;const clean=next.trim().slice(0,32);if(!clean){$('state').textContent='Please enter a name';return}const latest=galleryItems();latest[index].name=clean;localStorage.setItem('spirograph-gallery',JSON.stringify(latest));renderGallery()};
+  const del=document.createElement('button');del.type='button';del.textContent='Delete';del.style.cssText='flex:1;padding:5px 2px;font-size:10px;color:#a33';
+  del.onclick=()=>{if(!confirm('Delete "'+(item.name||('Pattern '+(index+1)))+'"?'))return;const latest=galleryItems();latest.splice(index,1);localStorage.setItem('spirograph-gallery',JSON.stringify(latest));renderGallery();$('state').textContent='Pattern deleted'};
+  tools.append(rename,del);card.append(open,tools);box.appendChild(card);
+ });
+}
+$('keep').onclick=()=>{
+ const name=prompt('Give this pattern a name:','My Spirograph');
+ if(name===null)return;
+ const clean=name.trim().slice(0,32)||'My Spirograph';
+ const items=galleryItems();items.unshift({...snapshot(),name:clean});
+ try{localStorage.setItem('spirograph-gallery',JSON.stringify(items.slice(0,9)));renderGallery();$('keep').textContent='✓ Saved to gallery';setTimeout(()=>$('keep').textContent='☆ Save to pattern gallery',1500)}
+ catch{$('state').textContent='Gallery full — delete an old pattern to make room'}
+};
+// Drag the red pen marker in the mechanism preview.
+let penDrag=false;
+function mechPoint(e){const rect=mech.getBoundingClientRect();return{x:(e.clientX-rect.left)*320/rect.width,y:(e.clientY-rect.top)*260/rect.height}}
+mech.addEventListener('pointerdown',e=>{const p=mechPoint(e),R=55+(val('ring')-180)/210*40,r=val('gear')/170*45,gx=$('rollMode').value==='outside'?160+R+r:160+R-r,px=gx+($('rollMode').value==='outside'?1:-1)*Math.min(holeRadius(),val('gear'))/val('gear')*r;if(Math.hypot(p.x-px,p.y-130)<20){penDrag=true;mech.setPointerCapture(e.pointerId)}});
+mech.addEventListener('pointermove',e=>{if(!penDrag)return;const p=mechPoint(e),R=55+(val('ring')-180)/210*40,r=val('gear')/170*45,gx=$('rollMode').value==='outside'?160+R+r:160+R-r;const distance=Math.max(5,Math.min(val('gear'),Math.abs(p.x-gx)/r*val('gear')));$('hole').value='custom';$('pen').value=Math.round(distance);updateLabels();drawMechanism()});
+mech.addEventListener('pointerup',()=>{if(penDrag){penDrag=false;$('state').textContent='Pen position updated — existing artwork preserved'}});
+mech.addEventListener('pointercancel',()=>penDrag=false);
+const welcome=$('welcome');
+function closeWelcome(){welcome.hidden=true;try{localStorage.setItem('spirograph-welcomed','yes')}catch(e){}}
+$('enterStudio').onclick=closeWelcome;
+$('about').onclick=()=>{welcome.hidden=false};
+try{if(localStorage.getItem('spirograph-welcomed')==='yes')welcome.hidden=true}catch(e){}
+setupSwatches();updateLabels();configureCanvas();drawBackground();drawMechanism();renderGallery();updateHistoryButtons();
+let restoredLastSession=false;
+try{const saved=localStorage.getItem('spirograph-last-session');if(saved)restoredLastSession=loadSession(JSON.parse(saved))}catch(e){}
+if(!restoredLastSession)animate();
+window.addEventListener('pagehide',()=>{try{persistSession()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistSession()});
+})();
+</script>
+</body>
+</html>
