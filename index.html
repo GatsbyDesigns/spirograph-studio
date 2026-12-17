@@ -126,6 +126,68 @@ header .install-button{padding:7px 11px;border:1px solid #83b5ff66;background:#2
 header .install-button[hidden]{display:none}
 @media(max-width:520px){header .install-button{padding:7px 8px;font-size:11px}}
 
+
+/* Mobile two-screen swipe layout */
+.mobile-page-nav,.mobile-draw-bar{display:none}
+@media(max-width:800px){
+ html,body{height:100%;min-height:100%;overflow:hidden}
+ body{padding:0}
+ .app{width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
+ header{flex:0 0 auto;padding:11px 13px;min-height:60px;align-items:center}
+ h1{font-size:16px;letter-spacing:.045em}
+ header p{font-size:10px;line-height:1.25;margin-top:3px}
+ header>div:last-child{gap:6px!important;flex-wrap:nowrap;justify-content:flex-end}
+ header>div:last-child>div{font-size:9px!important;white-space:nowrap}
+ header .about-button,header .install-button{padding:7px 8px;font-size:10px}
+ .mobile-page-nav{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:#eef2f7;border-bottom:1px solid #dfe5ee}
+ .mobile-page-nav #swipeHint{flex:1;text-align:center;font-size:10px;color:#78869a;white-space:nowrap}
+ .page-tab{min-height:32px;padding:6px 12px;border:1px solid #d7deea;border-radius:99px;background:#fff;color:#46546a;font-size:11px}
+ .page-tab.active{background:#172338;border-color:#172338;color:#fff}
+ main#mobilePages{display:flex;flex:1 1 auto;width:100%;height:0;min-height:0;flex-direction:row;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-snap-stop:always;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+ main#mobilePages::-webkit-scrollbar{display:none}
+ main#mobilePages>.stage,main#mobilePages>.panel{flex:0 0 100%;width:100%;min-width:100%;height:100%;min-height:0;max-height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+ .stage{padding:8px 12px 12px;justify-content:center;align-items:center;border:0}
+ canvas#art{width:min(100%,calc(100dvh - 220px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 220px);height:auto;object-fit:contain;aspect-ratio:1;border-radius:10px;touch-action:pan-x pan-y}
+ .status{width:100%;font-size:10px;margin-top:7px;gap:8px}
+ .panel{padding:10px 12px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;border:0;border-top:1px solid #e8ebf0;align-content:start}
+ .panel>.group{min-width:0;padding:10px 0;margin:0;border-bottom:1px solid #edf0f4}
+ .panel>.group:first-child,.panel>.group:nth-child(2),.panel>.group:last-child{grid-column:1/-1}
+ .panel>.group:nth-child(2){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+ .panel>.group:nth-child(2)>h2,.panel>.group:nth-child(2)>.hint{grid-column:1/-1}
+ .panel>.group:nth-child(2) .control{min-width:0}
+ .panel #draw{display:none}
+ .control{margin:7px 0}
+ input[type=range]{height:28px;touch-action:pan-x pan-y}
+ select{min-height:40px;font-size:13px}
+ button{min-height:42px;font-size:13px}
+ .buttons{gap:7px}
+ .buttons button{min-height:44px}
+ .full{margin-top:7px}
+ .colors{gap:10px}
+ .swatch{width:30px;height:30px}
+ #gallery{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #mechanism{max-width:420px;margin:4px auto 0;display:block}
+ .mobile-draw-bar{display:flex;flex:0 0 auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dfe5ee;box-shadow:0 -5px 18px #17233810}
+ .mobile-draw-bar button{width:100%;min-height:48px;border-radius:12px;font-size:15px;box-shadow:0 3px 10px #2563eb30}
+}
+@media(max-width:420px){
+ header{padding:10px 11px;min-height:56px}
+ h1{font-size:15px}
+ header p{max-width:160px}
+ .mobile-page-nav{padding:6px 9px;gap:5px}
+ .page-tab{padding:6px 10px}
+ .mobile-page-nav #swipeHint{font-size:9px}
+ canvas#art{width:min(100%,calc(100dvh - 205px));max-height:calc(100dvh - 205px)}
+ .stage{padding:6px 8px 10px}
+ .panel{padding:8px 9px 16px;column-gap:8px}
+ .panel>.group:nth-child(2){column-gap:9px}
+ .line{font-size:11px;gap:4px}
+ .line output{font-size:11px}
+ .hint{font-size:10px;line-height:1.4}
+ .buttons{gap:5px}
+ button{padding:8px 6px}
+}
+
 </style>
 </head>
 <body>
@@ -150,13 +212,18 @@ header .install-button[hidden]{display:none}
 </section>
 
 <div class="app">
-<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="install-button" id="installApp" hidden>Install app</button><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 17</div></div></header>
-<main>
-<section class="stage">
+<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="install-button" id="installApp" hidden>Install app</button><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 18</div></div></header>
+<nav class="mobile-page-nav" id="mobilePageNav" aria-label="Studio screens">
+ <button type="button" class="page-tab active" id="showArtwork" aria-current="page">Artwork</button>
+ <span id="swipeHint">Swipe to see controls →</span>
+ <button type="button" class="page-tab" id="showControls">Controls</button>
+</nav>
+<main id="mobilePages">
+<section class="stage" id="artworkPage" aria-label="Artwork">
 <canvas id="art" width="900" height="900" aria-label="Spirograph drawing canvas"></canvas>
 <div class="status"><span id="state">Ready to draw</span><span id="progress">100% complete</span></div>
 </section>
-<aside class="panel">
+<aside class="panel" id="controlsPage" aria-label="Drawing controls">
 <div class="group">
 <h2>Actions</h2>
 <div class="buttons"><button class="primary" id="draw">▶ Draw pattern</button><button id="pause" disabled>Ⅱ Pause</button><button id="reset">↺ Reset</button><button id="random">✦ Surprise me</button></div>
@@ -212,6 +279,9 @@ header .install-button[hidden]{display:none}
 </div>
 </aside>
 </main>
+<div class="mobile-draw-bar">
+ <button class="primary" type="button" id="drawMobile">▶ Draw pattern</button>
+</div>
 </div>
 <script>
 (() => {
@@ -461,7 +531,33 @@ function drawClickSound(){
   osc.onended=()=>audio.close();
  }catch(e){}
 }
-$('draw').onclick=()=>{drawClickSound();animate()};$('pause').onclick=pauseResume;$('reset').onclick=reset;
+const mobilePages=$('mobilePages');
+function isMobileLayout(){return window.matchMedia('(max-width: 800px)').matches}
+function updateMobilePageNav(){
+ const controlsActive=isMobileLayout()&&mobilePages.scrollLeft>mobilePages.clientWidth*0.45;
+ $('showArtwork').classList.toggle('active',!controlsActive);
+ $('showControls').classList.toggle('active',controlsActive);
+ $('showArtwork').setAttribute('aria-current',controlsActive?'false':'page');
+ $('showControls').setAttribute('aria-current',controlsActive?'page':'false');
+ $('swipeHint').textContent=controlsActive?'← Swipe back to artwork':'Swipe to see controls →';
+}
+function goToMobilePage(page){
+ if(!isMobileLayout())return;
+ mobilePages.scrollTo({left:page==='controls'?mobilePages.clientWidth:0,behavior:'smooth'});
+ updateMobilePageNav();
+}
+$('showArtwork').onclick=()=>goToMobilePage('artwork');
+$('showControls').onclick=()=>goToMobilePage('controls');
+mobilePages.addEventListener('scroll',updateMobilePageNav,{passive:true});
+window.addEventListener('resize',updateMobilePageNav);
+function drawPatternAction(){
+ goToMobilePage('artwork');
+ drawClickSound();animate();
+}
+$('draw').onclick=drawPatternAction;
+$('drawMobile').onclick=drawPatternAction;
+$('pause').onclick=pauseResume;$('reset').onclick=reset;
+updateMobilePageNav();
 $('undo').onclick=()=>historyAction(undoStack,redoStack);$('redo').onclick=()=>historyAction(redoStack,undoStack);
 $('random').onclick=()=>{
  $('ring').value=220+Math.floor(Math.random()*160);
@@ -473,7 +569,7 @@ $('random').onclick=()=>{
  $('hole').value='custom';customColor=null;offset={x:0,y:0};
  updateLabels();drawMechanism();
  document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
- animate();
+ goToMobilePage('artwork');animate();
 };
 function exportCanvasWithPaper(){
  const output=document.createElement('canvas');output.width=canvas.width;output.height=canvas.height;
