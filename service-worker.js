@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spirograph-studio-pwa-v21';
+const CACHE_NAME = 'spirograph-studio-pwa-v22';
 const APP_FILES = [
   './',
   './index.html',

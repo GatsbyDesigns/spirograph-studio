@@ -223,7 +223,7 @@ header .install-button[hidden]{display:none}
 </section>
 
 <div class="app">
-<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="install-button" id="installApp" hidden>Install app</button><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 21</div></div></header>
+<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="install-button" id="installApp" hidden>Install app</button><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 22</div></div></header>
 <nav class="mobile-page-nav" id="mobilePageNav" aria-label="Studio screens">
  <button type="button" class="page-tab active" id="showArtwork" aria-current="page">Artwork</button>
  <span id="swipeHint">Swipe to see controls →</span>
@@ -587,27 +587,41 @@ let horizontalTouch=null;
 mobilePages.addEventListener('touchstart',event=>{
  if(!isMobileLayout()||event.touches.length!==1){horizontalTouch=null;return}
  const target=event.target;
+ // Leave all controls, sliders and the draggable mechanism to their own touch behaviour.
  if(target.closest('button,input,select,textarea,a,summary,canvas#mechanism,[contenteditable="true"]')){horizontalTouch=null;return}
  const touch=event.touches[0];
- horizontalTouch={x:touch.clientX,y:touch.clientY,left:mobilePages.scrollLeft,claimed:false};
+ horizontalTouch={
+  x:touch.clientX,y:touch.clientY,
+  startedAt:performance.now(),
+  startPage:mobilePages.scrollLeft>mobilePages.clientWidth*0.5?1:0
+ };
 },{passive:true});
 mobilePages.addEventListener('touchmove',event=>{
  if(!horizontalTouch||event.touches.length!==1)return;
- const touch=event.touches[0],dx=touch.clientX-horizontalTouch.x,dy=touch.clientY-horizontalTouch.y;
- if(!horizontalTouch.claimed&&Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.12)horizontalTouch.claimed=true;
- if(horizontalTouch.claimed){
-  if(event.cancelable)event.preventDefault();
-  const max=mobilePages.scrollWidth-mobilePages.clientWidth;
-  mobilePages.scrollLeft=Math.max(0,Math.min(max,horizontalTouch.left-dx));
-  updateMobilePageNav();
- }
-},{passive:false});
-function finishHorizontalTouch(){
+ const touch=event.touches[0];
+ horizontalTouch.lastX=touch.clientX;
+ horizontalTouch.lastY=touch.clientY;
+},{passive:true});
+function finishHorizontalTouch(event){
  if(!horizontalTouch)return;
- if(horizontalTouch.claimed){
-  const width=mobilePages.clientWidth;
-  const target=mobilePages.scrollLeft>width*0.42?width:0;
-  mobilePages.scrollTo({left:target,behavior:'smooth'});
+ const touch=event.changedTouches&&event.changedTouches[0];
+ if(touch){
+  const dx=touch.clientX-horizontalTouch.x;
+  const dy=touch.clientY-horizontalTouch.y;
+  const elapsed=Math.max(1,performance.now()-horizontalTouch.startedAt);
+  const distance=Math.abs(dx);
+  const velocity=distance/elapsed;
+  // A 20px flick or a 30px deliberate swipe changes page.
+  // There is no need to drag the page all the way across.
+  const isHorizontal=distance>Math.abs(dy)*1.1;
+  const isQuickFlick=distance>=14&&velocity>=0.12;
+  const isShortSwipe=distance>=30;
+  if(isHorizontal&&(isQuickFlick||isShortSwipe)){
+   const page=dx<0?1:0;
+   if(page!==horizontalTouch.startPage){
+    mobilePages.scrollTo({left:page*mobilePages.clientWidth,behavior:'smooth'});
+   }
+  }
  }
  horizontalTouch=null;
 }
