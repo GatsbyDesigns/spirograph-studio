@@ -1,0 +1,28 @@
+SPIROGRAPH STUDIO — ANDROID INSTALL PACK
+Release: Edition 17 + PWA support
+
+FILES TO UPLOAD TO THE ROOT OF THE EXISTING GITHUB REPOSITORY:
+- index.html (replace the current index.html)
+- manifest.webmanifest
+- service-worker.js
+- spirograph-192.png
+- spirograph-512.png
+- spirograph-maskable-512.png
+- apple-touch-icon.png
+
+IMPORTANT:
+Keep all seven files in the same top-level repository folder as index.html.
+Do not put them inside another folder.
+
+AFTER GITHUB PAGES HAS DEPLOYED:
+1. On the Android phone, open Google Chrome (not the ChatGPT in-app browser).
+2. Visit https://gatsbydesigns.github.io/spirograph-studio/
+3. Tap the three-dot menu in Chrome.
+4. Choose "Install app" or "Add to Home screen" (wording varies).
+5. Confirm. Spirograph Studio should appear in the app list/home screen.
+
+OFFLINE NOTE:
+The service worker caches the app shell and icons, and the drawing app stores its work in the browser's local storage on that device. First open the site while online so the cache can be installed. Offline operation should be tested after the first successful load.
+
+GOOGLE PLAY:
+This package makes it installable from Chrome; it does not yet publish it in Google Play. A Google Play release can be prepared later with PWABuilder/Bubblewrap and a Trusted Web Activity.

@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172338">
+<meta name="description" content="Create intricate geometric Spirograph patterns. Adjust gears, pen positions and colours, layer designs and save your artwork.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spirograph">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./spirograph-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>Spirograph Studio</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#182235;background:#f3f5f8}
@@ -113,6 +121,11 @@ button.range-step:active{background:#d9e5f5}
  button.range-step{flex-basis:34px;width:34px;min-width:34px;height:34px;font-size:20px}
 }
 
+
+header .install-button{padding:7px 11px;border:1px solid #83b5ff66;background:#2563eb;color:#fff;font-size:12px}
+header .install-button[hidden]{display:none}
+@media(max-width:520px){header .install-button{padding:7px 8px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -137,7 +150,7 @@ button.range-step:active{background:#d9e5f5}
 </section>
 
 <div class="app">
-<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 17</div></div></header>
+<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="install-button" id="installApp" hidden>Install app</button><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 17</div></div></header>
 <main>
 <section class="stage">
 <canvas id="art" width="900" height="900" aria-label="Spirograph drawing canvas"></canvas>
@@ -517,6 +530,34 @@ function closeWelcome(){welcome.hidden=true;try{localStorage.setItem('spirograph
 $('enterStudio').onclick=closeWelcome;
 $('about').onclick=()=>{welcome.hidden=false};
 try{if(localStorage.getItem('spirograph-welcomed')==='yes')welcome.hidden=true}catch(e){}
+
+// Progressive Web App support: show an install button when Android Chrome offers it.
+let pendingInstallPrompt=null;
+const installAppButton=$('installApp');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ pendingInstallPrompt=event;
+ installAppButton.hidden=false;
+});
+installAppButton.addEventListener('click',async()=>{
+ if(!pendingInstallPrompt)return;
+ pendingInstallPrompt.prompt();
+ try{await pendingInstallPrompt.userChoice}catch(e){}
+ pendingInstallPrompt=null;
+ installAppButton.hidden=true;
+});
+window.addEventListener('appinstalled',()=>{
+ pendingInstallPrompt=null;
+ installAppButton.hidden=true;
+ $('state').textContent='Spirograph Studio installed';
+});
+// Register the offline cache. Relative URL keeps this working under GitHub Pages project paths.
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+ });
+}
+
 setupSwatches();setupPaperColors();updateLabels();configureCanvas();drawBackground();drawMechanism();renderGallery();updateHistoryButtons();
 let restoredLastSession=false;
 try{const saved=localStorage.getItem('spirograph-last-session');if(saved)restoredLastSession=loadSession(JSON.parse(saved))}catch(e){}

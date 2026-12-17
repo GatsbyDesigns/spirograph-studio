@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Spirograph Studio",
+  "short_name": "Spirograph",
+  "description": "Create beautiful geometric patterns with digital gears, colours and pen settings.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#172338",
+  "theme_color": "#172338",
+  "categories": [
+    "art",
+    "design",
+    "graphics"
+  ],
+  "icons": [
+    {
+      "src": "./spirograph-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./spirograph-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./spirograph-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
