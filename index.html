@@ -199,6 +199,11 @@ header .install-button[hidden]{display:none}
  .artwork-actions #undo,.artwork-actions #redo{background:#f2f5f9;color:#34445b}
 }
 
+
+.save-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.save-actions button{min-width:0;min-height:34px;padding:7px 8px;font-size:11px;line-height:1.2}
+@media(max-width:800px){.save-actions button{min-height:34px;padding:6px 5px;font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -223,7 +228,7 @@ header .install-button[hidden]{display:none}
 </section>
 
 <div class="app">
-<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="install-button" id="installApp" hidden>Install app</button><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 22</div></div></header>
+<header><div><h1>SPIROGRAPH STUDIO</h1><p>Classic gear-and-ring drawing, made digital.</p></div><div style="display:flex;align-items:center;gap:12px"><button class="install-button" id="installApp" hidden>Install app</button><button class="about-button" id="about">About</button><div style="font-size:12px;color:#cbd5e1">CLASSIC EDITION · 21</div></div></header>
 <nav class="mobile-page-nav" id="mobilePageNav" aria-label="Studio screens">
  <button type="button" class="page-tab active" id="showArtwork" aria-current="page">Artwork</button>
  <span id="swipeHint">Swipe to see controls →</span>
@@ -238,20 +243,10 @@ header .install-button[hidden]{display:none}
 </section>
 <aside class="panel" id="controlsPage" aria-label="Drawing controls">
 <div class="group">
-<h2>Actions</h2>
-<div class="buttons">
- <button class="primary" id="draw">▶ Draw pattern</button>
- <button id="pause" disabled>Ⅱ Pause</button>
- <span id="resetHome" hidden></span><button id="reset">↺ Reset</button>
- <span id="randomHome" hidden></span><button id="random">✦ Surprise me</button>
+<h2>Gear mechanism</h2>
+<canvas id="mechanism" width="320" height="260" style="width:100%;height:auto;aspect-ratio:320/260;border:1px solid #e3e8ef;border-radius:12px;background:#fff;touch-action:none"></canvas>
+<p class="hint">Drag the small pen marker around the gear to change its distance from the centre. The pen-position slider follows your movement.</p>
 </div>
-<button class="dark full" id="save">↓ Save artwork as PNG</button>
-<button class="full" id="keep">☆ Save to pattern gallery</button>
-<div id="gallery" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px"></div>
-<p class="hint">Your saved patterns stay in this browser. Select a thumbnail to restore its settings.</p>
-</div>
-
-
 <div class="group">
 <h2>Gear setup</h2>
 <div class="control"><div class="line"><label for="ring">Ring size</label><output id="ringOut">300</output></div><input id="ring" type="range" min="180" max="390" value="300"></div>
@@ -265,11 +260,6 @@ header .install-button[hidden]{display:none}
 <div class="control"><div class="line"><label for="rollMode">Gear movement</label></div><select id="rollMode"><option value="inside">Inside the ring · classic</option><option value="outside">Outside the ring · rosette</option></select></div>
 <div class="control"><div class="line"><label for="hole">Pen hole</label></div><select id="hole"><option value="custom">Custom slider position</option><option value="0.25">Hole 1 · near centre</option><option value="0.5">Hole 2 · middle</option><option value="0.75">Hole 3 · outer</option><option value="1">Hole 4 · edge</option></select></div>
 <p class="hint">Try the outside rolling style for a different family of spirograph curves.</p>
-</div>
-<div class="group">
-<h2>Gear mechanism</h2>
-<canvas id="mechanism" width="320" height="260" style="width:100%;height:auto;aspect-ratio:320/260;border:1px solid #e3e8ef;border-radius:12px;background:#fff;touch-action:none"></canvas>
-<p class="hint">Drag the small pen marker around the gear to change its distance from the centre. The pen-position slider follows your movement.</p>
 </div>
 <div class="group">
 <h2>Drawing style</h2>
@@ -295,6 +285,20 @@ header .install-button[hidden]{display:none}
 <div class="buttons"><span id="undoHome" hidden></span><button id="undo">↶ Undo</button><span id="redoHome" hidden></span><button id="redo">↷ Redo</button></div>
 <p class="hint">Undo and redo restore the last completed drawing.</p>
 </div>
+<div class="group">
+<h2>Actions</h2>
+<div class="buttons">
+ <button class="primary" id="draw">▶ Draw pattern</button>
+ <span id="resetHome" hidden></span><button id="reset">↺ Reset</button>
+ <span id="randomHome" hidden></span><button id="random">✦ Surprise me</button>
+</div>
+<div class="save-actions">
+ <button class="dark" id="save">↓ Save PNG</button>
+ <button id="keep">☆ Save to gallery</button>
+</div>
+<div id="gallery" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px"></div>
+<p class="hint">Your saved patterns stay in this browser. Select a thumbnail to restore its settings.</p>
+</div>
 </aside>
 </main>
 <div class="mobile-draw-bar">
@@ -307,7 +311,7 @@ const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
 const mech=document.getElementById('mechanism'),mctx=mech.getContext('2d');
 const $=id=>document.getElementById(id);
 const controls=['ring','gear','pen','revolutions','speed','width'];
-let raf=null,paused=false,points=[],cursor=0,customColor=null,offset={x:0,y:0},drawingToken=0,paperColor='#ffffff';
+let raf=null,points=[],cursor=0,customColor=null,offset={x:0,y:0},drawingToken=0,paperColor='#ffffff';
 let undoStack=[],redoStack=[],currentSettings=null;
 const palettes={rainbow:['#e63946','#f08c32','#f4c542','#36a269','#2878c8','#8055b7','#d94f9d'],classic:['#e53935','#f5b82e','#2364aa','#2a9d65'],ocean:['#064e7a','#087eaa','#18a6a6','#62c8c1','#335c9b'],sunset:['#8b2f63','#d14d72','#f28c45','#f6bd60','#733b7b'],mono:['#172338','#46546b','#8490a3']};
 const swatches=['#e63946','#f08c32','#f4c542','#36a269','#2878c8','#8055b7','#d94f9d','#172338'];
@@ -407,8 +411,8 @@ function drawMechanism(){
  mctx.fillStyle='#526176';mctx.font='11px system-ui';mctx.fillText('FIXED RING',10,18);mctx.fillText(outside?'GEAR ROLLING OUTSIDE':'GEAR ROLLING INSIDE',10,250);
 }
 function reset(){
- if(raf)cancelAnimationFrame(raf);raf=null;drawingToken++;points=[];cursor=0;paused=false;
- $('pause').disabled=true;$('pause').textContent='Ⅱ Pause';configureCanvas();drawBackground();
+ if(raf)cancelAnimationFrame(raf);raf=null;drawingToken++;points=[];cursor=0;
+ configureCanvas();drawBackground();
  $('state').textContent='Ready to draw';$('progress').textContent='0% complete';drawMechanism();persistSession();
 }
 function paintRange(from,to){
@@ -475,22 +479,18 @@ function restore(item){
  img.src=item.image;
 }
 function historyAction(from,to){if(!from.length)return;to.push(snapshot());const item=from.pop();restore(item);updateHistoryButtons()}
-function finish(){raf=null;$('state').textContent='Pattern complete';$('pause').disabled=true;$('progress').textContent='100% complete';currentSettings=snapshot();persistSession();updateHistoryButtons()}
+function finish(){raf=null;$('state').textContent='Pattern complete';$('progress').textContent='100% complete';currentSettings=snapshot();persistSession();updateHistoryButtons()}
 function scheduleFrame(token){
- raf=requestAnimationFrame(()=>{if(token!==drawingToken||paused)return;const end=Math.min(cursor+[1,2,4,8,16][val('speed')-1]*10,points.length-1);paintRange(cursor,end);cursor=end;$('progress').textContent=Math.round(cursor/(points.length-1)*100)+'% complete';if(cursor<points.length-1)scheduleFrame(token);else finish()});
+ raf=requestAnimationFrame(()=>{if(token!==drawingToken)return;const end=Math.min(cursor+[1,2,4,8,16][val('speed')-1]*10,points.length-1);paintRange(cursor,end);cursor=end;$('progress').textContent=Math.round(cursor/(points.length-1)*100)+'% complete';if(cursor<points.length-1)scheduleFrame(token);else finish()});
 }
 function animate(){
  if(raf)cancelAnimationFrame(raf);
  if(points.length&&cursor>=points.length-1)rememberBefore();
- drawingToken++;const token=drawingToken;paused=false;
+ drawingToken++;const token=drawingToken;
  points=geometry();cursor=0;
- $('pause').disabled=false;$('pause').textContent='Ⅱ Pause';
+ 
  $('state').textContent='Adding pattern to your design…';
  scheduleFrame(token);
-}
-function pauseResume(){
- if(raf){paused=true;cancelAnimationFrame(raf);raf=null;$('pause').textContent='▶ Resume';$('state').textContent='Paused'}
- else if(points.length&&cursor<points.length-1){paused=false;$('pause').textContent='Ⅱ Pause';$('state').textContent='Drawing…';scheduleFrame(drawingToken)}
 }
 function setupSliderSteppers(){
  document.querySelectorAll('input[type="range"]').forEach(input=>{
@@ -587,41 +587,27 @@ let horizontalTouch=null;
 mobilePages.addEventListener('touchstart',event=>{
  if(!isMobileLayout()||event.touches.length!==1){horizontalTouch=null;return}
  const target=event.target;
- // Leave all controls, sliders and the draggable mechanism to their own touch behaviour.
  if(target.closest('button,input,select,textarea,a,summary,canvas#mechanism,[contenteditable="true"]')){horizontalTouch=null;return}
  const touch=event.touches[0];
- horizontalTouch={
-  x:touch.clientX,y:touch.clientY,
-  startedAt:performance.now(),
-  startPage:mobilePages.scrollLeft>mobilePages.clientWidth*0.5?1:0
- };
+ horizontalTouch={x:touch.clientX,y:touch.clientY,left:mobilePages.scrollLeft,claimed:false};
 },{passive:true});
 mobilePages.addEventListener('touchmove',event=>{
  if(!horizontalTouch||event.touches.length!==1)return;
- const touch=event.touches[0];
- horizontalTouch.lastX=touch.clientX;
- horizontalTouch.lastY=touch.clientY;
-},{passive:true});
-function finishHorizontalTouch(event){
+ const touch=event.touches[0],dx=touch.clientX-horizontalTouch.x,dy=touch.clientY-horizontalTouch.y;
+ if(!horizontalTouch.claimed&&Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.12)horizontalTouch.claimed=true;
+ if(horizontalTouch.claimed){
+  if(event.cancelable)event.preventDefault();
+  const max=mobilePages.scrollWidth-mobilePages.clientWidth;
+  mobilePages.scrollLeft=Math.max(0,Math.min(max,horizontalTouch.left-dx));
+  updateMobilePageNav();
+ }
+},{passive:false});
+function finishHorizontalTouch(){
  if(!horizontalTouch)return;
- const touch=event.changedTouches&&event.changedTouches[0];
- if(touch){
-  const dx=touch.clientX-horizontalTouch.x;
-  const dy=touch.clientY-horizontalTouch.y;
-  const elapsed=Math.max(1,performance.now()-horizontalTouch.startedAt);
-  const distance=Math.abs(dx);
-  const velocity=distance/elapsed;
-  // A 20px flick or a 30px deliberate swipe changes page.
-  // There is no need to drag the page all the way across.
-  const isHorizontal=distance>Math.abs(dy)*1.1;
-  const isQuickFlick=distance>=14&&velocity>=0.12;
-  const isShortSwipe=distance>=30;
-  if(isHorizontal&&(isQuickFlick||isShortSwipe)){
-   const page=dx<0?1:0;
-   if(page!==horizontalTouch.startPage){
-    mobilePages.scrollTo({left:page*mobilePages.clientWidth,behavior:'smooth'});
-   }
-  }
+ if(horizontalTouch.claimed){
+  const width=mobilePages.clientWidth;
+  const target=mobilePages.scrollLeft>width*0.42?width:0;
+  mobilePages.scrollTo({left:target,behavior:'smooth'});
  }
  horizontalTouch=null;
 }
@@ -635,7 +621,7 @@ function drawPatternAction(){
 }
 $('draw').onclick=drawPatternAction;
 $('drawMobile').onclick=drawPatternAction;
-$('pause').onclick=pauseResume;$('reset').onclick=reset;
+$('reset').onclick=reset;
 updateMobilePageNav();
 $('undo').onclick=()=>historyAction(undoStack,redoStack);$('redo').onclick=()=>historyAction(redoStack,undoStack);
 $('random').onclick=()=>{
